@@ -80,6 +80,16 @@ type InteractionPoint struct {
 	Dx, Dy, Dz, De  float32
 }
 
+func getStructSizes() map[string]uintptr {
+	return map[string]uintptr{
+		"RoutingHeader":           unsafe.Sizeof(RoutingHeader{}),
+		"WaveformHeader":          unsafe.Sizeof(WaveformHeader{}),
+		"InteractionPointMessage": unsafe.Sizeof(InteractionPointMessage{}),
+		"InteractionFit":          unsafe.Sizeof(InteractionFit{}),
+		"InteractionPoint":        unsafe.Sizeof(InteractionPoint{}),
+	}
+}
+
 func main() {
 	var count = 0
 	datafile := os.Args[1]
@@ -88,11 +98,10 @@ func main() {
 		log.Fatalln("cannot open file ", datafile)
 	}
 
-	fmt.Println("sizoef(RoutingHeader) = ", unsafe.Sizeof(RoutingHeader{}))
-	fmt.Println("sizoef(WaveformHeader) = ", unsafe.Sizeof(WaveformHeader{}))
-	fmt.Println("sizeof(InteractionPointMessage) = ", unsafe.Sizeof(InteractionPointMessage{}))
-	fmt.Println("sizeof(InteractionFit) = ", unsafe.Sizeof(InteractionFit{}))
-	fmt.Println("sizeof(InteractionPoint) = ", unsafe.Sizeof(InteractionPoint{}))
+	sizes := getStructSizes()
+	for name, size := range sizes {
+		fmt.Printf("sizeof(%s) = %d\n", name, size)
+	}
 
 	sumfile := "/Users/mcromaz/reflcat-config/rhdr.csv"
 	fou, err := os.Create(sumfile)
